@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>EKS Cluster Version Update SOP — SOP-CLD-EKS-001</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8ecf1; --paper:#ffffff; --ink:#17242f; --muted:#5b6b78; --line:#d5dde4;
+  --navy:#0f2a44; --navy2:#163a5c; --accent:#d96c06; --accent-soft:#fdf0e2;
+  --ok:#146c43; --ok-soft:#e6f4ec; --warn:#9a5b00; --warn-soft:#fdf3dd;
+  --bad:#a4262c; --bad-soft:#fbecec; --code-bg:#0e2233; --code-ink:#dcebf7;
+  --th:#eef3f7; --toc-bg:#ffffff; --shadow:0 10px 34px rgba(15,42,68,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1118; --paper:#131c26; --ink:#e6edf3; --muted:#9db0bf; --line:#2a3947;
+    --navy:#0d2438; --navy2:#12314c; --accent:#f08c2e; --accent-soft:#33220f;
+    --ok:#4cc38a; --ok-soft:#12291d; --warn:#e5b95c; --warn-soft:#2e2510;
+    --bad:#f28b8f; --bad-soft:#331619; --code-bg:#08131d; --code-ink:#dcebf7;
+    --th:#1a2836; --toc-bg:#131c26; --shadow:0 10px 34px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.62;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{min-height:36px;font:inherit;cursor:pointer}
+a{color:var(--navy2);text-underline-offset:2px}
+@media (prefers-color-scheme: dark){a{color:#8fc3ee}}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.86em;
+  background:var(--th);border:1px solid var(--line);border-radius:4px;padding:.05em .32em;word-break:break-word}
+
+.shell{max-width:1260px;margin:0 auto;padding:22px 18px 56px;
+  display:grid;grid-template-columns:258px minmax(0,1fr);gap:22px;align-items:start}
+
+/* ---------- TOC ---------- */
+.toc{position:sticky;top:18px;background:var(--toc-bg);border:1px solid var(--line);
+  border-radius:12px;padding:16px 14px;box-shadow:var(--shadow)}
+.toc h2{margin:0 0 4px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.toc .docid{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--accent);font-weight:600;margin-bottom:10px}
+.toc nav{display:flex;flex-direction:column}
+.toc a{display:block;padding:7px 9px;border-radius:7px;color:var(--ink);text-decoration:none;
+  font-size:.9rem;line-height:1.35;min-height:36px}
+.toc a:hover{background:var(--th)}
+.toc a.active{background:var(--accent-soft);color:var(--ink);font-weight:600;
+  box-shadow:inset 3px 0 0 var(--accent)}
+.toc a .n{color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:.8rem;margin-right:6px}
+.toc details summary{display:none}
+
+/* ---------- Paper ---------- */
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.doc-head{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:30px 36px 24px;
+  border-bottom:4px solid var(--accent)}
+.doc-head .kicker{font-family:"IBM Plex Mono",monospace;font-size:.8rem;letter-spacing:.14em;
+  text-transform:uppercase;color:#f5b26b;margin:0 0 8px}
+.doc-head h1{font-family:"IBM Plex Serif",Georgia,serif;font-size:2rem;line-height:1.18;margin:0 0 10px;font-weight:700}
+.doc-head p{margin:0;color:#c9d9e8;max-width:62ch}
+.head-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.head-meta span{border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:4px 12px;font-size:.83rem;font-family:"IBM Plex Mono",monospace}
+.body{padding:8px 36px 40px}
+section{padding-top:26px;scroll-margin-top:18px}
+h2.sec{font-family:"IBM Plex Serif",Georgia,serif;font-size:1.42rem;margin:0 0 12px;
+  padding-bottom:8px;border-bottom:2px solid var(--line);display:flex;gap:12px;align-items:baseline}
+h2.sec .num{font-family:"IBM Plex Mono",monospace;font-size:1rem;color:#fff;background:var(--navy);
+  border-radius:7px;padding:2px 9px;flex:none}
+h3{font-size:1.06rem;margin:22px 0 8px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:6px}
+.small{font-size:.9rem;color:var(--muted)}
+
+/* ---------- Tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:.93rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+.tbl th{background:var(--th);font-weight:600}
+.tbl td.k{font-weight:600;white-space:nowrap;width:1%}
+.tbl .c{text-align:center}
+
+/* ---------- Callouts / steps / code ---------- */
+.callout{border:1px solid var(--line);border-left:5px solid var(--accent);
+  background:var(--accent-soft);border-radius:8px;padding:13px 16px;margin:0 0 18px}
+.callout.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.callout.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.callout p:last-child{margin-bottom:0}
+.callout .tag{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.76rem;display:block;margin-bottom:4px}
+
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:4px 0 20px}
+.flow .step{flex:1 1 118px;background:var(--th);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:.88rem;line-height:1.4}
+.flow .step b{display:block;font-size:.92rem}
+.flow .step .fn{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-weight:600;font-size:.78rem}
+.flow .arr{align-self:center;color:var(--muted);font-weight:700}
+
+.codewrap{position:relative;margin:0 0 18px}
+.codewrap pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;
+  padding:16px 88px 16px 18px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.84rem;line-height:1.55;
+  white-space:pre-wrap;word-break:break-word}
+.codewrap .copy{position:absolute;top:38px;right:8px;background:rgba(255,255,255,.12);color:#fff;
+  border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:4px 12px;font-size:.8rem;min-width:64px}
+.codewrap .copy:hover{background:rgba(255,255,255,.24)}
+.codewrap .lbl{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.09em;margin:0 0 6px}
+
+ol.proc{counter-reset:proc;list-style:none;padding-left:0}
+ol.proc>li{counter-increment:proc;position:relative;padding-left:46px;margin-bottom:20px}
+ol.proc>li::before{content:counter(proc);position:absolute;left:0;top:1px;width:32px;height:32px;
+  border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:flex;
+  align-items:center;justify-content:center;font-size:.92rem}
+ol.proc>li>strong:first-child{display:block;font-size:1.02rem;margin-bottom:4px}
+
+.checklist{list-style:none;padding-left:0}
+.checklist li{position:relative;padding:7px 0 7px 34px;border-bottom:1px dashed var(--line);margin:0}
+.checklist li::before{content:"";position:absolute;left:2px;top:11px;width:16px;height:16px;
+  border:2px solid var(--muted);border-radius:4px}
+.checklist li.phase{padding-left:0;border-bottom:none;font-weight:700;margin-top:14px}
+.checklist li.phase::before{display:none}
+
+footer.doc-foot{border-top:2px solid var(--line);margin-top:34px;padding-top:16px;
+  color:var(--muted);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between}
+
+/* ---------- Mind map / diagrams ---------- */
+.mindmap{margin:6px 0 22px}
+.mm-center{max-width:430px;margin:0 auto;text-align:center;background:var(--navy);color:#fff;
+  border-radius:999px;padding:12px 22px;font-weight:700;line-height:1.35}
+.mm-center small{display:block;font-weight:400;color:#c9d9e8;font-size:.85rem}
+.mm-stem{width:2px;height:22px;background:var(--accent);margin:0 auto}
+.mm-branches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;position:relative}
+.mm-branches::before{content:"";position:absolute;top:-1px;left:16%;right:16%;height:2px;background:var(--accent)}
+.mm-branch{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);position:relative}
+.mm-branch::before{content:"";position:absolute;top:-13px;left:50%;width:2px;height:12px;background:var(--accent)}
+.mm-branch h4{margin:0 0 7px;font-size:.98rem;display:flex;gap:8px;align-items:center}
+.mm-branch h4 .dot{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font-size:.8rem;
+  display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace}
+.mm-branch ul{margin:0;padding-left:17px;font-size:.89rem;line-height:1.5}
+.mm-branch li{margin-bottom:3px}
+.life{margin:4px 0 18px}
+.life-bar{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);min-height:52px}
+.life-bar div{display:flex;flex-direction:column;justify-content:center;padding:7px 12px;line-height:1.3}
+.life-bar b{font-size:.92rem}.life-bar span{font-size:.8rem}
+.life-std{flex:14;background:var(--ok-soft);color:var(--ink)}
+.life-ext{flex:12;background:var(--warn-soft);color:var(--ink)}
+.life-auto{flex:5;background:var(--bad-soft);color:var(--ink)}
+.life figcaption{font-size:.87rem;color:var(--muted);margin-top:7px}
+.decision{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:4px 0 18px}
+.decision .q{grid-column:1/-1;text-align:center;background:var(--th);border:1px solid var(--line);
+  border-radius:10px;padding:11px 16px;font-weight:600}
+.decision .opt{border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.92rem;line-height:1.5}
+.decision .opt b{display:block;margin-bottom:3px}
+.decision .yesno{align-self:center;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.9}
+@media (max-width:900px){
+  .mm-branches{grid-template-columns:1fr}
+  .mm-branches::before,.mm-branch::before{display:none}
+  .life-bar{flex-direction:column}
+  .decision{grid-template-columns:1fr}
+  .decision .yesno{line-height:1.4}
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;padding:12px 10px 44px;gap:12px}
+  .toc{position:static;padding:10px 12px}
+  .toc details summary{display:flex;align-items:center;min-height:40px;font-weight:600;cursor:pointer;list-style:none}
+  .toc details summary::-webkit-details-marker{display:none}
+  .toc .toc-static{display:none}
+  .body{padding:4px 18px 30px}
+  .doc-head{padding:24px 20px 20px}
+  .doc-head h1{font-size:1.55rem}
+  .flow .arr{display:none}
+  .tbl.stack thead{display:none}
+  .tbl.stack,.tbl.stack tbody,.tbl.stack tr,.tbl.stack td{display:block;width:100%}
+  .tbl.stack tr{border:1px solid var(--line);border-radius:9px;margin-bottom:10px;padding:6px 4px}
+  .tbl.stack td{border:none;padding:5px 10px}
+  .tbl.stack td::before{content:attr(data-label);display:block;font-size:.74rem;font-weight:700;
+    letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .tbl.stack td.k{white-space:normal}
+  .tbl.ctrl,.tbl.ctrl tbody{display:block;width:100%}
+  .tbl.ctrl tr{display:grid;grid-template-columns:118px minmax(0,1fr);border:1px solid var(--line);border-bottom:none}
+  .tbl.ctrl tr:last-child{border-bottom:1px solid var(--line)}
+  .tbl.ctrl td{border:none;border-bottom:1px dashed var(--line);min-width:0}
+  .tbl.ctrl td.k{white-space:normal;width:auto;color:var(--muted)}
+}
+@media print{
+  body{background:#fff}
+  .shell{display:block;padding:0}
+  .toc,.codewrap .copy{display:none}
+  .paper{box-shadow:none;border:none;border-radius:0}
+  section{break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="toc" aria-label="Table of contents">
+    <details id="tocDetails">
+      <summary>Contents — SOP-CLD-EKS-001</summary>
+      <nav id="tocNavMobile"></nav>
+    </details>
+    <div class="toc-static">
+      <h2>Contents</h2>
+      <div class="docid">SOP-CLD-EKS-001 · v1.1</div>
+      <nav id="tocNav"></nav>
+    </div>
+  </aside>
+
+  <main class="paper">
+    <header class="doc-head">
+      <p class="kicker">Standard Operating Procedure · Cloud Platform</p>
+      <h1>EKS Cluster Version Update SOP</h1>
+      <p>Upgrading Amazon EKS clusters one Kubernetes minor version at a time — control plane, managed
+      add-ons, and worker nodes, including the AMI refresh through EC2 Launch Templates.</p>
+      <div class="head-meta">
+        <span>SOP-CLD-EKS-001</span><span>Version 1.1</span><span>Effective 8 Dec 2026</span><span>Updated 29 Dec 2026</span><span>Review Dec 2027</span>
+      </div>
+    </header>
+
+    <div class="body">
+
+      <section id="control">
+        <h2 class="sec"><span class="num">§</span>Document control</h2>
+        <table class="tbl ctrl">
+          <tbody>
+            <tr><td class="k">Document ID</td><td>SOP-CLD-EKS-001</td><td class="k">Version</td><td>1.1</td></tr>
+            <tr><td class="k">Title</td><td colspan="3">EKS Cluster Version Update — including AMI Refresh with Launch Template</td></tr>
+            <tr><td class="k">Owner</td><td>Cloud Platform / SRE team</td><td class="k">Classification</td><td>Internal</td></tr>
+            <tr><td class="k">Effective date</td><td>8 December 2026</td><td class="k">Next review</td><td>December 2027, or earlier if AWS changes the upgrade or rollback behaviour</td></tr>
+            <tr><td class="k">Applies to</td><td colspan="3">All Amazon EKS clusters in AWS — production and non-production</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Approval</h3>
+        <table class="tbl stack">
+          <thead><tr><th>Role</th><th>Responsibility</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Role">Head of Cloud Platform / SRE</td><td data-label="Responsibility">Document owner — approves procedure and any deviation</td><td data-label="Status">Approver</td></tr>
+            <tr><td data-label="Role">Head of Cloud Security</td><td data-label="Responsibility">Reviews AMI hardening, patching cadence, and exception risk</td><td data-label="Status">Approver</td></tr>
+            <tr><td data-label="Role">Change Management</td><td data-label="Responsibility">Confirms change-record requirements for production upgrades</td><td data-label="Status">Reviewer</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Revision history</h3>
+        <table class="tbl stack">
+          <thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Version">1.1</td><td data-label="Date">29 Dec 2026</td><td data-label="Author">Cloud Platform / SRE</td>
+            <td data-label="Change">Best-practice review — gaps closed: upgrade policy (STANDARD vs EXTENDED) and extended-support cost, current support dates, target-version and timing guidance, in-place vs blue/green decision, environment promotion and soak, full compatibility matrix (operators, webhooks, CRDs, clients), Karpenter / Fargate / Hybrid / Auto Mode handling, AL2 end-of-life, control-plane logging and go/no-go abort criteria, fleet automation and cadence, Appendix C scorecard. Worked examples refreshed to 1.34 → 1.35 → 1.36.</td></tr>
+            <tr><td data-label="Version">1.0</td><td data-label="Date">8 Dec 2026</td><td data-label="Author">Cloud Platform / SRE</td>
+            <td data-label="Change">Initial release. Covers control-plane upgrade, managed add-ons, AMI refresh via new Launch Template versions, rolling node replacement, the 7-day control-plane rollback window, and validation.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <span class="tag">The three rules that govern every upgrade</span>
+          <p><strong>1.</strong> One minor version at a time — never skip (1.34 → 1.35 → 1.36, never 1.34 → 1.36).
+          <strong>2.</strong> Nodes never run ahead of the control plane; kubelet may lag the API server by at most
+          three minor versions. <strong>3.</strong> A new AMI always goes into a <em>new</em> Launch Template
+          version — never edit a version in place, so the previous version stays available for rollback.</p>
+        </div>
+
+        <div class="callout ok">
+          <span class="tag">What v1.1 adds — read this if you used v1.0</span>
+          <p>v1.0 covered the core sequence correctly. The gaps were around it: <strong>when</strong> to upgrade and
+          what extended support costs (§6.5), <strong>whether</strong> in-place is even the right strategy (§6.7),
+          everything <strong>besides</strong> the managed add-ons that must be compatible — operators, admission
+          webhooks, CRDs, kubectl/CI clients (§6.6) — and the compute types v1.0 put out of scope: Karpenter,
+          Fargate, Hybrid Nodes, and Auto Mode (§7 step 4). It also adds pre-agreed go/no-go abort criteria (§6.4),
+          the AL2 AMI end-of-life warning (§7 step 3), and a one-page scorecard (Appendix C). As of 29 Dec 2026,
+          standard support is <strong>1.35–1.37</strong> and extended support is <strong>1.32–1.34</strong> —
+          a cluster on 1.34 or older is already paying the extended-support rate or facing auto-upgrade.</p>
+        </div>
+
+        <div class="flow" aria-label="Upgrade flow">
+          <div class="step"><span class="fn">STEP 1</span><b>Inventory</b>Versions, add-ons, APIs, PDBs</div><span class="arr">→</span>
+          <div class="step"><span class="fn">STEP 2</span><b>Control plane</b>One minor version, wait for ACTIVE</div><span class="arr">→</span>
+          <div class="step"><span class="fn">STEP 3</span><b>Add-ons</b>VPC CNI, kube-proxy, CoreDNS, EBS CSI</div><span class="arr">→</span>
+          <div class="step"><span class="fn">STEP 4</span><b>AMI + Launch Template</b>New LT version with the new AMI</div><span class="arr">→</span>
+          <div class="step"><span class="fn">STEP 5</span><b>Rolling nodes</b>Surge, cordon, drain, replace</div><span class="arr">→</span>
+          <div class="step"><span class="fn">STEP 6</span><b>Validate</b>Skew, workloads, smoke tests, watch</div>
+        </div>
+        <h3>Mind map — the whole upgrade on one page</h3>
+        <div class="mindmap" role="img" aria-label="Mind map of an EKS version upgrade: prepare, decide, control plane, add-ons and controllers, nodes, validate and watch">
+          <div class="mm-center">EKS version upgrade<small>one minor version at a time · every layer, every hop</small></div>
+          <div class="mm-stem"></div>
+          <div class="mm-branches">
+            <div class="mm-branch"><h4><span class="dot" style="background:var(--navy)">1</span>Prepare (§6)</h4>
+              <ul><li>Inventory + upgrade insights refreshed</li><li>Removed-API scan: manifests, Helm, live calls</li>
+              <li>PDBs can drain · surge capacity · quotas</li><li>Backup tested · logging on · change record</li></ul></div>
+            <div class="mm-branch"><h4><span class="dot" style="background:var(--accent)">2</span>Decide (§6.5–6.7)</h4>
+              <ul><li>Target N or N-1, before standard support ends</li><li>Upgrade policy set on purpose — not the default</li>
+              <li>In-place vs blue/green, reason recorded</li><li>dev → staging (soak) → production</li></ul></div>
+            <div class="mm-branch"><h4><span class="dot" style="background:var(--navy)">3</span>Control plane (§7.1)</h4>
+              <ul><li>Exactly one minor version</li><li>Cannot pause or stop once started</li>
+              <li>Wait for ACTIVE · note completion time</li><li>7-day rollback clock starts</li></ul></div>
+            <div class="mm-branch"><h4><span class="dot" style="background:var(--accent)">4</span>Add-ons &amp; controllers (§7.2)</h4>
+              <ul><li>VPC CNI → kube-proxy → CoreDNS → CSI → Pod Identity</li><li>Operators, webhooks, CRDs (§6.6 matrix)</li>
+              <li>Through Git if GitOps owns them</li><li>Each ACTIVE/healthy before the next</li></ul></div>
+            <div class="mm-branch"><h4><span class="dot" style="background:var(--navy)">5</span>Nodes (§7.3–7.5)</h4>
+              <ul><li>New AMI → <em>new</em> Launch Template version</li><li>Surge, cordon, drain, replace — PDB-safe</li>
+              <li>Karpenter drift · Fargate restart · Hybrid manual</li><li>No AL2 — end-of-life Nov 2025</li></ul></div>
+            <div class="mm-branch"><h4><span class="dot" style="background:var(--ok)">6</span>Validate &amp; watch (§7.6, §11)</h4>
+              <ul><li>Zero skew · smoke tests with app owners</li><li>60-minute watch · abort criteria pre-agreed</li>
+              <li>IaC + inventory updated, no drift</li><li>Next hop booked before the deadline</li></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s1">
+        <h2 class="sec"><span class="num">1</span>Purpose</h2>
+        <p>This procedure defines the standard, repeatable way to upgrade an Amazon EKS cluster to a newer
+        Kubernetes minor version without unplanned downtime. It covers the three parts that must move together —
+        the AWS-managed <strong>control plane</strong>, the <strong>managed add-ons</strong>, and the
+        <strong>worker nodes</strong> — and the AMI refresh mechanism used for nodes: publishing a new EC2
+        Launch Template version carrying the new EKS-optimized AMI, then rolling the node group or Auto Scaling
+        group onto it.</p>
+        <p>Following this SOP keeps clusters inside the Amazon EKS support window (each minor version receives
+        14 months of standard support, then 12 months of paid extended support), keeps nodes patched with current
+        AMIs, and makes every upgrade auditable through a change record.</p>
+      </section>
+
+      <section id="s2">
+        <h2 class="sec"><span class="num">2</span>Scope</h2>
+        <ul>
+          <li><strong>In scope:</strong> all Amazon EKS clusters in AWS, production and non-production; managed
+          node groups and self-managed node groups backed by an Auto Scaling group (ASG) and EC2 Launch Template;
+          EKS managed add-ons; EKS-optimized Amazon Linux 2023 AMIs (standard, ARM64, NVIDIA, and Neuron variants)
+          and approved custom AMIs built from them.</li>
+          <li><strong>Also covered (upgrade interaction only):</strong> Karpenter-managed nodes, EKS Auto Mode,
+          Fargate pods, and EKS Hybrid Nodes — Section 7 step 4 states how each behaves during a version upgrade
+          and what the operator must still do. Their full lifecycle runbooks remain separate. Bottlerocket AMIs
+          follow the same Launch Template mechanism as AL2023.</li>
+          <li><strong>Out of scope:</strong> EKS Anywhere, self-managed Kubernetes on EC2, and application-level
+          changes needed for removed Kubernetes APIs, which application owners make under Section 6.</li>
+          <li><strong>AMI-only refresh:</strong> the same Launch Template mechanism in Steps 3–4 of Section 7 is used for
+          monthly AMI patching within the same Kubernetes version; only the control-plane and add-on steps are skipped.</li>
+        </ul>
+      </section>
+
+      <section id="s3">
+        <h2 class="sec"><span class="num">3</span>References</h2>
+        <ul>
+          <li><a href="https://docs.aws.eu/eks/latest/userguide/update-cluster.html">Amazon EKS User Guide — Update existing cluster to new Kubernetes version</a></li>
+          <li><a href="https://docs.aws.amazon.com/eks/latest/best-practices/cluster-upgrades.html">Amazon EKS Best Practices — Cluster upgrades</a></li>
+          <li><a href="https://docs.aws.eu/eks/latest/userguide/kubernetes-versions.html">Amazon EKS User Guide — Kubernetes version lifecycle</a> (standard/extended support dates, upgrade policy defaults, rollback conditions — check before every upgrade; dates in §6.5 were verified 29 Dec 2026)</li>
+          <li><a href="https://docs.aws.amazon.com/eks/latest/userguide/cluster-insights.html">Amazon EKS User Guide — Cluster insights</a> (upgrade readiness and rollback readiness checks, on-demand refresh)</li>
+          <li><a href="https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html">Amazon EKS User Guide — Update existing cluster</a> (an upgrade cannot be paused or stopped once started)</li>
+          <li><a href="https://docs.aws.amazon.com/eks/latest/userguide/retrieve-ami-id.html">Amazon EKS User Guide — Retrieve recommended Amazon Linux AMI IDs</a> (SSM parameter paths under <code>/aws/service/eks/optimized-ami/…</code>)</li>
+          <li><a href="https://docs.aws.eu/eks/latest/userguide/update-managed-node-group.html">Amazon EKS User Guide — Update a managed node group</a></li>
+          <li><a href="https://docs.aws.amazon.com/eks/latest/APIReference/API_UpdateNodegroupVersion.html">Amazon EKS API — UpdateNodegroupVersion</a> (launch-template rules; a managed node group cannot be rolled back to an earlier Kubernetes or AMI version)</li>
+          <li><a href="https://docs.aws.amazon.com/eks/latest/userguide/rollback-automode.html">Amazon EKS User Guide — Version rollback</a> (7-day rollback window after an in-place upgrade)</li>
+          <li><a href="https://v1-31.docs.kubernetes.io/releases/version-skew-policy/">Kubernetes — Version skew policy</a> (kubelet up to three minor versions older than kube-apiserver, never newer)</li>
+          <li><a href="https://repost.aws/knowledge-center/eks-upgrade-cluster-add-custom-controllers">AWS re:Post — Upgrade Amazon EKS cluster and add custom controllers</a></li>
+          <li>Internal: change management policy; Cloud Finding Remediation SOP (SOP-CLD-SEC-001) for AMI vulnerability SLAs.</li>
+        </ul>
+      </section>
+
+      <section id="s4">
+        <h2 class="sec"><span class="num">4</span>Definitions</h2>
+        <table class="tbl stack">
+          <thead><tr><th>Term</th><th>Meaning in this SOP</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Term" class="k">Control plane</td><td data-label="Meaning">AWS-managed Kubernetes API server, etcd, scheduler, and controller manager. Upgraded by AWS on request; its version is the cluster version.</td></tr>
+            <tr><td data-label="Term" class="k">Data plane / nodes</td><td data-label="Meaning">EC2 worker nodes running kubelet. The node version is the kubelet version, delivered by the AMI. Updating nodes is our responsibility.</td></tr>
+            <tr><td data-label="Term" class="k">AMI refresh</td><td data-label="Meaning">Replacing nodes so they boot from a newer EKS-optimized AMI (new Kubernetes version and/or OS patches). Nodes are replaced, never patched in place.</td></tr>
+            <tr><td data-label="Term" class="k">Launch Template (LT)</td><td data-label="Meaning">Versioned EC2 launch specification (AMI, instance type, volumes, user data, tags). Each change creates a new numbered version; old versions remain launchable.</td></tr>
+            <tr><td data-label="Term" class="k">Managed node group</td><td data-label="Meaning">EKS-managed ASG of nodes. EKS performs the rolling replacement when the node group version or its Launch Template version is updated.</td></tr>
+            <tr><td data-label="Term" class="k">Instance refresh</td><td data-label="Meaning">ASG feature that progressively replaces instances to match a new Launch Template version, honouring minimum-healthy and surge settings.</td></tr>
+            <tr><td data-label="Term" class="k">Version skew</td><td data-label="Meaning">Allowed gap between component versions. Kubelet and kube-proxy may be up to three minor versions older than kube-apiserver and must never be newer.</td></tr>
+            <tr><td data-label="Term" class="k">PDB</td><td data-label="Meaning">PodDisruptionBudget — limits how many pods of a workload may be unavailable during voluntary disruption such as a node drain.</td></tr>
+            <tr><td data-label="Term" class="k">Surge</td><td data-label="Meaning">Launching replacement nodes before removing old ones (max-unavailable / update strategy), so capacity never drops during the roll.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="s5">
+        <h2 class="sec"><span class="num">5</span>Roles and responsibilities</h2>
+        <table class="tbl stack">
+          <thead><tr><th>Activity</th><th>SRE / Platform</th><th>Application owners</th><th>Change Mgmt</th><th>Cloud Security</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Activity">Schedule upgrade, raise change record</td><td data-label="SRE / Platform" class="c"><strong>R</strong></td><td data-label="App owners" class="c">C</td><td data-label="Change Mgmt" class="c"><strong>A</strong></td><td data-label="Security" class="c">I</td></tr>
+            <tr><td data-label="Activity">Pre-upgrade inventory and deprecated-API scan</td><td data-label="SRE / Platform" class="c"><strong>R</strong></td><td data-label="App owners" class="c">C</td><td data-label="Change Mgmt" class="c">I</td><td data-label="Security" class="c">I</td></tr>
+            <tr><td data-label="Activity">Fix removed APIs, set PDBs, confirm workload readiness</td><td data-label="SRE / Platform" class="c">C</td><td data-label="App owners" class="c"><strong>R/A</strong></td><td data-label="Change Mgmt" class="c">I</td><td data-label="Security" class="c">I</td></tr>
+            <tr><td data-label="Activity">Control-plane and add-on upgrade</td><td data-label="SRE / Platform" class="c"><strong>R/A</strong></td><td data-label="App owners" class="c">I</td><td data-label="Change Mgmt" class="c">I</td><td data-label="Security" class="c">I</td></tr>
+            <tr><td data-label="Activity">AMI selection, new Launch Template version, node roll</td><td data-label="SRE / Platform" class="c"><strong>R/A</strong></td><td data-label="App owners" class="c">I</td><td data-label="Change Mgmt" class="c">I</td><td data-label="Security" class="c">C</td></tr>
+            <tr><td data-label="Activity">Validation and smoke tests</td><td data-label="SRE / Platform" class="c"><strong>R</strong></td><td data-label="App owners" class="c"><strong>R</strong></td><td data-label="Change Mgmt" class="c">I</td><td data-label="Security" class="c">I</td></tr>
+            <tr><td data-label="Activity">Rollback decision (Section 8)</td><td data-label="SRE / Platform" class="c"><strong>R</strong></td><td data-label="App owners" class="c">C</td><td data-label="Change Mgmt" class="c"><strong>A</strong></td><td data-label="Security" class="c">C</td></tr>
+            <tr><td data-label="Activity">Stakeholder communications</td><td data-label="SRE / Platform" class="c"><strong>R</strong></td><td data-label="App owners" class="c">I</td><td data-label="Change Mgmt" class="c">C</td><td data-label="Security" class="c">I</td></tr>
+          </tbody>
+        </table>
+        <p class="small">R = responsible (does it), A = accountable (approves), C = consulted, I = informed.
+        One named operator runs the upgrade; a second engineer monitors. The operator must hold IAM permissions
+        for <code>eks:UpdateClusterVersion</code>, <code>eks:UpdateAddon</code>, <code>eks:UpdateNodegroupVersion</code>,
+        <code>ec2:CreateLaunchTemplateVersion</code>, ASG instance refresh, and <code>ssm:GetParameter</code> for the AMI lookup.</p>
+      </section>
+
+      <section id="s6">
+        <h2 class="sec"><span class="num">6</span>Prerequisites and pre-upgrade checks</h2>
+        <p>Complete every check below and attach the output to the change record <strong>before</strong> the
+        maintenance window. An unresolved blocking item stops the upgrade.</p>
+
+        <h3>6.1 Current-state inventory</h3>
+        <div class="codewrap"><p class="lbl">Inventory — control plane, nodes, add-ons</p><pre>CLUSTER=&lt;cluster-name&gt;; REGION=&lt;region-code&gt;
+
+aws eks describe-cluster --name "$CLUSTER" --region "$REGION" \
+  --query 'cluster.{version:version,status:status,platform:platformVersion}'
+kubectl version
+kubectl get nodes -o wide            # kubelet version per node
+aws eks list-nodegroups --cluster-name "$CLUSTER" --region "$REGION"
+aws eks list-addons --cluster-name "$CLUSTER" --region "$REGION"
+# For each add-on (vpc-cni, kube-proxy, coredns, aws-ebs-csi-driver, ...):
+aws eks describe-addon --cluster-name "$CLUSTER" --region "$REGION" \
+  --addon-name &lt;addon&gt; --query 'addon.{version:addonVersion,health:health}'
+aws eks describe-cluster-versions --region "$REGION"   # support dates for every version
+aws eks list-insights --cluster-name "$CLUSTER" --region "$REGION" \
+  --filter categories=UPGRADE_READINESS</pre></div>
+        <ul>
+          <li>Record: control-plane version, every node group's Kubernetes and AMI version, current Launch
+          Template ID and version per node group, and every add-on version.</li>
+          <li>Confirm the target is exactly <strong>one minor version</strong> above the control plane, and that
+          all managed node groups already match the current control-plane version — EKS requires this before the
+          next control-plane update. If nodes lag, roll them first (Steps 3–4 of Section 7) or plan the catch-up hop.</li>
+          <li>Check EKS <strong>upgrade insights</strong> and clear every blocking insight. Insights refresh
+          automatically every 24 hours — refresh on demand after fixing an issue instead of trusting yesterday's
+          result, and attach the output to the change record. Note the deprecated-API insight looks at a rolling
+          window of past requests, so it can stay red for a while after the client is fixed; in that case attach
+          evidence of the fix rather than forcing the upgrade. Never use a force/override flag without a written
+          waiver from the document owner.</li>
+          <li>Confirm at least five free IP addresses in the cluster subnets (EKS needs them to roll API servers)
+          and enough subnet IPs / ASG headroom for surge nodes.</li>
+        </ul>
+
+        <h3>6.2 Deprecated and removed API scan</h3>
+        <div class="codewrap"><p class="lbl">Scan for APIs removed in the target version</p><pre>pluto detect-helm --target-versions k8s=v1.36.0
+pluto detect-files -d ./manifests --target-versions k8s=v1.36.0
+# or, against the live cluster:
+kubent --target-version 1.36        # kube-no-trouble</pre></div>
+        <ul>
+          <li>Scan Helm releases, manifest repositories, and the live cluster. Application owners migrate every
+          resource using an API removed in the target version <strong>before</strong> the window; re-scan until clean.</li>
+          <li>Review the Kubernetes and EKS release notes for the target version (behaviour changes, feature-gate
+          graduations, add-on compatibility) and test the upgrade in a non-production cluster first.</li>
+          <li>Scan the things manifest scanners miss: <strong>admission webhooks</strong> (a webhook with
+          <code>failurePolicy: Fail</code> whose backend breaks on the new version can block pod creation
+          cluster-wide), <strong>CRDs and their stored versions</strong> (migrate stored versions before an old
+          served version is dropped), Helm charts that render removed APIs only under some values, and external
+          clients still calling deprecated APIs — check the API server's deprecated-API usage via control-plane
+          logs/metrics, not just stored objects.</li>
+          <li>Confirm <strong>client skew</strong>: kubectl, Helm, CI runners, GitOps controllers, and any
+          automation using the Kubernetes API should be within one minor version of the target API server.</li>
+        </ul>
+
+        <h3>6.3 Workload and cluster health</h3>
+        <ul>
+          <li><strong>PodDisruptionBudgets:</strong> every production workload has a PDB that still allows a drain
+          (e.g. <code>minAvailable</code> below replica count). A PDB of <code>minAvailable: 100%</code> or a
+          single-replica workload will block node replacement — fix or accept in writing before the window.</li>
+          <li>No nodes in <code>NotReady</code>, no crash-looping system pods, CoreDNS and VPC CNI healthy,
+          cluster-autoscaler / Karpenter (if present) at a version compatible with the target.</li>
+          <li>Stateful workloads: confirm EBS/EFS CSI driver compatibility and that volumes detach/reattach
+          cleanly across AZs as nodes roll.</li>
+          <li>Capacity: node groups can surge (max size above desired) or tolerate the configured max-unavailable.
+          Also check EC2 vCPU / EBS quotas, instance-type capacity in every AZ the group spans (especially GPU
+          and Graviton types), Spot capacity if used, and pod IP headroom — a roll that surges into an AZ with no
+          capacity or no free IPs stalls mid-window.</li>
+          <li>Check <strong>topology and state</strong>: topology-spread constraints and anti-affinity that assume
+          the current node count, single-AZ stateful workloads whose volumes cannot follow pods to another AZ,
+          DaemonSets that must tolerate new node taints, and long <code>terminationGracePeriodSeconds</code> /
+          preStop hooks that slow every drain.</li>
+        </ul>
+
+        <h3>6.4 Backup, window, and change record</h3>
+        <ul>
+          <li>Confirm backup readiness: recent Velero (or equivalent) cluster backup completed successfully,
+          EBS snapshots for stateful volumes current, and the restore path tested. AWS backs up the managed
+          control plane, but workload data recovery is ours.</li>
+          <li>Book the maintenance window (production: low-traffic period, sized for control plane + add-ons +
+          one full node roll per node group, plus rollback time), freeze non-essential changes, and raise the
+          change ticket with this SOP referenced, the inventory attached, and the rollback plan from Section 8.</li>
+          <li>Record the exact rollback artefacts now: current Launch Template version numbers, current AMI IDs,
+          and current add-on versions.</li>
+          <li>Enable <strong>control-plane logging</strong> (api, audit, authenticator, controllerManager,
+          scheduler) <em>before</em> the window if it is not already on, and confirm dashboards/alerts cover API
+          server latency and errors, node readiness, pending pods, CoreDNS, and the top application SLOs. You
+          cannot debug an upgrade with logs you only turned on afterwards.</li>
+          <li>Agree <strong>go/no-go and abort criteria in writing</strong> before starting (Appendix C): for
+          example — abort the node roll if replacement nodes fail to become Ready, if pending pods grow for more
+          than 15 minutes, or if application error rate exceeds the agreed threshold; escalate to the rollback
+          decision (Section 8) if the cause is the new Kubernetes version. Decide these numbers calmly in
+          advance, not mid-incident.</li>
+          <li><strong>Separate the changes:</strong> one pull request / apply per hop and per layer (control
+          plane, then add-ons, then nodes). Do not bundle a Terraform provider upgrade, EKS module major-version
+          bump, CNI change, or instance-type change into the same apply as the version hop — if something breaks
+          you will not know which change did it.</li>
+        </ul>
+
+        <h3>6.5 Choose the target version, timing, and upgrade policy</h3>
+        <p>Upgrading late is the most common failure mode — not the upgrade itself. Each EKS minor version gets
+        <strong>14 months of standard support, then 12 months of paid extended support</strong>; after that AWS
+        auto-upgrades the control plane on its own schedule, with no notification of the exact time and no
+        rollback. Kubernetes ships a new minor roughly every four months, so treat this as a quarterly routine,
+        not a project.</p>
+        <figure class="life" role="img" aria-label="EKS version lifecycle: 14 months standard support, then 12 months paid extended support, then AWS auto-upgrades the control plane with no rollback">
+          <div class="life-bar">
+            <div class="life-std"><b>Standard support · 14 months</b><span>Normal control-plane rate · upgrade in this window</span></div>
+            <div class="life-ext"><b>Extended support · 12 months</b><span>~6× rate if policy is EXTENDED · still one hop at a time</span></div>
+            <div class="life-auto"><b>Auto-upgrade</b><span>AWS timing · control plane only · no rollback</span></div>
+          </div>
+          <figcaption>Figure 1 — The version clock. Every month in extended support is paid delay; the auto-upgrade at the end moves only the control plane, leaving nodes and add-ons behind, possibly outside supported skew.</figcaption>
+        </figure>
+        <table class="tbl stack">
+          <thead><tr><th>Version</th><th>Support (verified 29 Dec 2026)</th><th>End of standard</th><th>End of extended</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Version" class="k">1.37</td><td data-label="Support">Standard (latest)</td><td data-label="End standard">1 Dec 2027</td><td data-label="End extended">1 Dec 2028</td></tr>
+            <tr><td data-label="Version" class="k">1.36</td><td data-label="Support">Standard</td><td data-label="End standard">2 Aug 2027</td><td data-label="End extended">2 Aug 2028</td></tr>
+            <tr><td data-label="Version" class="k">1.35</td><td data-label="Support">Standard</td><td data-label="End standard">27 Mar 2027</td><td data-label="End extended">27 Mar 2028</td></tr>
+            <tr><td data-label="Version" class="k">1.34</td><td data-label="Support">Extended — paying extra now</td><td data-label="End standard">2 Dec 2026 (passed)</td><td data-label="End extended">2 Dec 2027</td></tr>
+            <tr><td data-label="Version" class="k">1.33 / 1.32</td><td data-label="Support">Extended — plan hops now</td><td data-label="End standard">Passed</td><td data-label="End extended">29 Jul 2027 / 23 Mar 2027</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li><strong>Target:</strong> stay on the latest version or one behind (N or N-1). Avoid adopting a new
+          minor in production in its first days — wait until the managed add-on versions and your operators
+          publish compatible releases — but never let "waiting" drift past the end of standard support.</li>
+          <li><strong>Upgrade policy is a deliberate choice, not a default.</strong> Console-created clusters
+          default to <code>STANDARD</code> (auto-upgrade at end of standard support); clusters created via API,
+          CLI, or CloudFormation default to <code>EXTENDED</code> (silently enter paid extended support). Check
+          every cluster's policy and set it explicitly in IaC. Extended support costs roughly six times the
+          standard control-plane rate (about $0.60 vs $0.10 per cluster-hour — confirm current pricing), around
+          $365 extra per cluster per month, for doing nothing.</li>
+          <li><strong>Calendar the deadlines:</strong> alert at 90 / 60 / 30 days before end of standard support
+          for every cluster (Section 11). AWS Health Dashboard notices arrive at least 60 days ahead — route them
+          to the team, do not rely on someone reading email.</li>
+          <li>If the cluster is already in extended support, each hop still goes one minor at a time; the extra
+          charge stops only when the control plane reaches a standard-support version. Budget the windows
+          accordingly instead of rushing chained hops (Appendix B).</li>
+        </ul>
+
+        <h3>6.6 Compatibility matrix — everything that talks to the API server</h3>
+        <p>Managed add-ons are only part of the surface. For each row that exists in the cluster, record the
+        current version, the version required for the target Kubernetes release, and where that was verified
+        (vendor compatibility matrix / release notes) in the change record.</p>
+        <table class="tbl stack">
+          <thead><tr><th>Component</th><th>What to verify</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Component" class="k">EKS managed add-ons</td><td data-label="Verify">VPC CNI, kube-proxy, CoreDNS, EBS/EFS CSI, Pod Identity Agent, snapshot controller, GuardDuty/ADOT agents — recommended version for the target via <code>describe-addon-versions</code></td></tr>
+            <tr><td data-label="Component" class="k">Node autoscaling</td><td data-label="Verify">Karpenter or Cluster Autoscaler supports the target version <em>before</em> the control plane moves; Cluster Autoscaler tracks the cluster minor version closely</td></tr>
+            <tr><td data-label="Component" class="k">Ingress / load balancing</td><td data-label="Verify">AWS Load Balancer Controller, ingress-nginx or gateway implementation, service-mesh control plane and sidecars</td></tr>
+            <tr><td data-label="Component" class="k">Security &amp; policy</td><td data-label="Verify">cert-manager, external-secrets, Kyverno/Gatekeeper, Falco/runtime security, image-scanning admission controllers — especially webhook <code>failurePolicy</code></td></tr>
+            <tr><td data-label="Component" class="k">GitOps &amp; delivery</td><td data-label="Verify">Argo CD / Flux version supports the target; decide who owns add-on versions — if GitOps manages them, upgrade through Git, never by console (the reconciler will revert you mid-window)</td></tr>
+            <tr><td data-label="Component" class="k">Observability</td><td data-label="Verify">metrics-server, Prometheus/Grafana agents, log shippers, OpenTelemetry collectors run on the new kubelet/AMI</td></tr>
+            <tr><td data-label="Component" class="k">Identity &amp; access</td><td data-label="Verify">Access entries vs legacy aws-auth ConfigMap; IRSA vs Pod Identity — migrate these as separate planned changes, not during the version hop</td></tr>
+            <tr><td data-label="Component" class="k">Clients &amp; automation</td><td data-label="Verify">kubectl/Helm within ±1 minor; CI runners, Terraform/eksctl and provider versions, backup tooling (Velero plugins) support the target</td></tr>
+          </tbody>
+        </table>
+
+        <h3>6.7 Strategy: in-place vs blue/green, and environment promotion</h3>
+        <div class="decision" role="img" aria-label="Decision diagram: if the cluster is three or more versions behind, or the CNI or identity model is changing, choose blue-green; otherwise upgrade in place">
+          <div class="q">Is the cluster 3+ minor versions behind, changing CNI / identity model, or drifted far from IaC?</div>
+          <div class="opt"><b>Yes → Blue/green</b>Build a new cluster at the target version, deploy from Git, migrate state, shift traffic gradually, retire the old cluster. Rollback = shift traffic back.</div>
+          <div class="yesno">either way<br>↓<br>dev → staging<br>(soak) → prod</div>
+          <div class="opt"><b>No → In-place (this SOP)</b>One hop at a time: control plane → add-ons → nodes, validate, repeat. Rollback = previous minor within 7 days (§8).</div>
+        </div>
+        <table class="tbl stack">
+          <thead><tr><th>Factor</th><th>In-place (this SOP)</th><th>Blue/green (new cluster)</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Factor" class="k">Version jump</td><td data-label="In-place">One minor per hop, every layer each hop</td><td data-label="Blue/green">Can skip several minors at once</td></tr>
+            <tr><td data-label="Factor" class="k">Rollback</td><td data-label="In-place">Previous minor within 7 days, conditions in §8</td><td data-label="Blue/green">Shift traffic back any time until old cluster is retired</td></tr>
+            <tr><td data-label="Factor" class="k">Cost / effort</td><td data-label="In-place">No duplicate infrastructure; low–medium effort</td><td data-label="Blue/green">Roughly double cluster cost during migration; state/DNS/PV migration needed</td></tr>
+            <tr><td data-label="Factor" class="k">Choose when</td><td data-label="In-place">Default: cluster is 1–2 versions behind, healthy, GitOps/IaC clean</td><td data-label="Blue/green">3+ versions behind, CNI or identity model changing, cluster drifted from IaC, or rollback window already a concern</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li><strong>Promote through environments:</strong> dev → staging → production, with the same IaC and the
+          same procedure each time. Let staging soak on the new version (at least one business day for
+          production-bound hops) and run the real workload smoke tests there — a cluster that merely reaches
+          ACTIVE proves little.</li>
+          <li><strong>Canary inside production:</strong> roll one small / non-critical node group first and watch
+          it before rolling the rest (Section 7 step 5). For multi-cluster estates, upgrade the least critical
+          production cluster first and keep at least one cluster on the previous version until validation passes.</li>
+          <li>Record the strategy decision and its reason in the change record. "We always do in-place" is not a
+          decision.</li>
+        </ul>
+      </section>
+
+      <section id="s7">
+        <h2 class="sec"><span class="num">7</span>Procedure</h2>
+        <p>Run the steps in order for <strong>one minor-version hop</strong>. If the cluster is more than one
+        version behind, repeat the whole procedure per hop — control plane, add-ons, and nodes must all reach the
+        intermediate version before the next hop starts (Appendix B).</p>
+
+        <ol class="proc">
+          <li><strong>Upgrade the control plane (one minor version)</strong>
+            <p>Use the path that owns the cluster — do not mix paths mid-upgrade. With Terraform, bump the
+            cluster <code>version</code> in code and apply that change alone; with eksctl or the console, use the
+            commands below. The cluster keeps serving during the update; brief API interruptions are possible.</p>
+            <div class="codewrap"><p class="lbl">Control plane — AWS CLI or eksctl</p><pre>aws eks update-cluster-version --name "$CLUSTER" --region "$REGION" \
+  --kubernetes-version 1.36
+# or: eksctl upgrade cluster --name "$CLUSTER" --region "$REGION" \
+#       --version 1.36 --approve
+
+# Wait until the update is Successful and the cluster is ACTIVE:
+aws eks describe-cluster --name "$CLUSTER" --region "$REGION" \
+  --query 'cluster.{version:version,status:status}'</pre></div>
+            <p>Once started, a control-plane upgrade <strong>cannot be paused or stopped</strong>; if AWS health
+            checks fail, EKS reverts the infrastructure deployment and the cluster stays on the prior version.
+            Do not proceed until status is <code>ACTIVE</code> at the new version. Note the completion time —
+            it starts the 7-day control-plane rollback window (Section 8). Nodes still run the previous version;
+            that is supported skew, not an error.</p>
+          </li>
+
+          <li><strong>Upgrade the managed add-ons</strong>
+            <p>EKS does not upgrade add-ons automatically. For each add-on, look up the recommended version for
+            the new Kubernetes version and update to it, in this order, verifying health after each: <strong>VPC
+            CNI</strong> (only one minor version at a time) → <strong>kube-proxy</strong> → <strong>CoreDNS</strong>
+            → <strong>EBS/EFS CSI and snapshot controller</strong> → <strong>Pod Identity Agent</strong> → any
+            others installed (ADOT, GuardDuty agent, etc.). Then upgrade the self-managed controllers from the
+            §6.6 matrix. Preserve custom configuration: check for conflicts before using <code>OVERWRITE</code>,
+            and if GitOps owns the add-on, make the change in Git (§6.6).</p>
+            <div class="codewrap"><p class="lbl">Add-ons — find recommended version, then update</p><pre>aws eks describe-addon-versions --region "$REGION" \
+  --kubernetes-version 1.36 --addon-name vpc-cni \
+  --query 'addons[0].addonVersions[0].addonVersion'
+
+aws eks update-addon --cluster-name "$CLUSTER" --region "$REGION" \
+  --addon-name vpc-cni --addon-version &lt;recommended-version&gt; \
+  --resolve-conflicts PRESERVE
+# Repeat in order: kube-proxy, coredns, aws-ebs-csi-driver,
+# eks-pod-identity-agent, and every other installed add-on
+
+aws eks describe-addon --cluster-name "$CLUSTER" --region "$REGION" \
+  --addon-name vpc-cni --query 'addon.{version:addonVersion,health:health}'</pre></div>
+            <p>Each add-on must report <code>ACTIVE</code> with no health issues before moving on. Also upgrade
+            self-managed controllers that track the Kubernetes version (cluster-autoscaler, ingress, CSI
+            sidecars) to their compatible releases.</p>
+          </li>
+
+          <li><strong>AMI refresh — resolve the new AMI and create a new Launch Template version</strong>
+            <p>Look up the latest recommended EKS-optimized AMI ID for the target version from the AWS Systems
+            Manager public parameter. Pick the variant matching the node group's architecture. The full parameter path is
+            <code>/aws/service/eks/optimized-ami/&lt;version&gt;/&lt;variant&gt;/recommended/image_id</code>:</p>
+            <table class="tbl stack">
+              <thead><tr><th>Node type</th><th>Variant segment in the SSM parameter path</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Node type">AL2023 x86_64 standard</td><td data-label="Parameter"><code>amazon-linux-2023/x86_64/standard</code></td></tr>
+                <tr><td data-label="Node type">AL2023 ARM64 (Graviton)</td><td data-label="Parameter"><code>amazon-linux-2023/arm64/standard</code></td></tr>
+                <tr><td data-label="Node type">AL2023 NVIDIA (GPU)</td><td data-label="Parameter"><code>amazon-linux-2023/x86_64/nvidia</code></td></tr>
+                <tr><td data-label="Node type">AL2023 Neuron (Inferentia/Trainium)</td><td data-label="Parameter"><code>amazon-linux-2023/x86_64/neuron</code></td></tr>
+              </tbody>
+            </table>
+            <div class="codewrap"><p class="lbl">Resolve AMI ID, then publish a new Launch Template version</p><pre>AMI_ID=$(aws ssm get-parameter --region "$REGION" \
+  --name /aws/service/eks/optimized-ami/1.36/amazon-linux-2023/x86_64/standard/recommended/image_id \
+  --query 'Parameter.Value' --output text)
+echo "$AMI_ID"   # record this in the change ticket
+
+# Create a NEW version of the existing Launch Template with only
+# the AMI changed (base it on the current default/source version):
+aws ec2 create-launch-template-version --region "$REGION" \
+  --launch-template-id &lt;lt-id&gt; \
+  --source-version &lt;current-version&gt; \
+  --version-description "EKS 1.36 AMI refresh $AMI_ID" \
+  --launch-template-data "{\"ImageId\":\"$AMI_ID\"}"</pre></div>
+            <ul>
+              <li><strong>Never edit a Launch Template version in place</strong> and never reuse a version number.
+              The previous version is the node rollback target (Section 8).</li>
+              <li>For a <strong>custom AMI</strong>, rebuild it from the new EKS-optimized base, run the hardening
+              and scan pipeline, then put the resulting AMI ID in the new LT version the same way. Scan the AMI
+              for CVEs and record the result; never roll an unscanned image to production.</li>
+              <li><strong>AL2 is end-of-life:</strong> AWS ended support for EKS-optimized Amazon Linux 2 AMIs on
+              26 Nov 2025 (1.32 was the last version with AL2 AMIs) — they receive no security patches. Any node
+              group still on AL2 must move to AL2023 (or Bottlerocket) as its own tested change: user data moves
+              from <code>bootstrap.sh</code> to <code>nodeadm</code> configuration, the runtime is containerd-only,
+              and cgroup v2 / IMDSv2 defaults differ. Do not discover this mid-hop.</li>
+              <li>If the cluster is Terraform-managed, make this change in code (AMI data source / SSM parameter
+              reference and LT version) and apply — the new LT version must exist in state, not only in the console.</li>
+              <li>Verify the new LT version: correct AMI, instance type, volumes, user data / nodeadm config,
+              security groups, and tags unchanged apart from the AMI.</li>
+            </ul>
+          </li>
+
+          <li><strong>Roll the nodes onto the new Launch Template version</strong>
+            <p><strong>Managed node group</strong> (must have been created with that Launch Template; the LT ID/name
+            must match). Point the node group at the new LT version — EKS then surges replacement nodes, drains
+            old nodes respecting PDBs, and terminates them:</p>
+            <div class="codewrap"><p class="lbl">Managed node group — update to new LT version</p><pre>aws eks update-nodegroup-version --cluster-name "$CLUSTER" --region "$REGION" \
+  --nodegroup-name &lt;node-group&gt; \
+  --launch-template "id=&lt;lt-id&gt;,version=&lt;new-lt-version&gt;"
+# Do not also pass --release-version with a custom-AMI Launch Template.
+
+aws eks describe-nodegroup --cluster-name "$CLUSTER" --region "$REGION" \
+  --nodegroup-name &lt;node-group&gt; \
+  --query 'nodegroup.{status:status,version:version,ami:releaseVersion}'</pre></div>
+            <p><strong>Self-managed node group (ASG).</strong> Update the ASG to the new LT version, then start an
+            instance refresh with surge so capacity is maintained:</p>
+            <div class="codewrap"><p class="lbl">Self-managed ASG — instance refresh with surge</p><pre>aws autoscaling update-auto-scaling-group --region "$REGION" \
+  --auto-scaling-group-name &lt;asg-name&gt; \
+  --launch-template "LaunchTemplateId=&lt;lt-id&gt;,Version=&lt;new-lt-version&gt;"
+
+aws autoscaling start-instance-refresh --region "$REGION" \
+  --auto-scaling-group-name &lt;asg-name&gt; \
+  --strategy Rolling \
+  --preferences '{"MinHealthyPercentage":90,"InstanceWarmup":300,"MaxHealthyPercentage":110}'
+
+aws autoscaling describe-instance-refreshes --region "$REGION" \
+  --auto-scaling-group-name &lt;asg-name&gt; \
+  --query 'InstanceRefreshes[0].{status:Status,pct:PercentageComplete}'</pre></div>
+            <ul>
+              <li>Tune <code>MinHealthyPercentage</code> / max-unavailable to the workload: 90–100% healthy with
+              surge above 100% for production; never let the roll take capacity below what PDBs and traffic need.</li>
+              <li>Watch each replacement node reach <code>Ready</code> with the new kubelet version
+              (<code>kubectl get nodes -w</code>) before its predecessor is drained. Old nodes are cordoned and
+              drained — pods evicted within PDB limits — and terminated <strong>only after</strong> replacements
+              are Ready and receiving pods.</li>
+              <li>If a drain stalls, stop and diagnose (Section 9). Do not force-delete pods or terminate nodes
+              manually except under an approved rollback/incident decision.</li>
+            </ul>
+          </li>
+
+          <li><strong>Other compute types — what still needs you</strong>
+            <ul>
+              <li><strong>Karpenter:</strong> upgrade Karpenter itself to a release supporting the target version
+              <em>before</em> the control plane. Then update the AMI alias/selector in the
+              <code>EC2NodeClass</code> (pin the version, do not float on "latest" in production) and let drift
+              replace nodes within the configured disruption budgets. Watch for nodes Karpenter cannot drift
+              (PDB-blocked, do-not-disrupt annotations) — they silently stay on the old version.</li>
+              <li><strong>Fargate:</strong> pods are not upgraded automatically. Rolling-restart every Fargate
+              workload (delete/redeploy the pods) so new pods land on a kubelet matching the new control plane,
+              and verify no pod remains on the old version.</li>
+              <li><strong>EKS Hybrid Nodes:</strong> not auto-upgraded; upgrade the on-premises node components
+              yourself, in the same window plan, keeping skew within policy.</li>
+              <li><strong>EKS Auto Mode:</strong> EKS rolls the managed nodes for you, including rolling them
+              back before a control-plane rollback. Still validate node versions afterwards — "managed" is not
+              "verified".</li>
+            </ul>
+          </li>
+
+          <li><strong>Repeat per node group</strong>
+            <p>Roll node groups one at a time — non-production and system node groups first, then application
+            groups, GPU/accelerated groups last. Validate briefly between groups (nodes Ready, no pending-pod
+            build-up) before starting the next. Every node group must finish on the new version before the hop
+            is declared complete.</p>
+          </li>
+
+          <li><strong>Validation</strong>
+            <div class="codewrap"><p class="lbl">Validation checks</p><pre>kubectl version                                   # server = target
+kubectl get nodes -o wide                         # all Ready, kubelet = target
+kubectl get pods -A --field-selector=status.phase!=Running
+kubectl get pdb -A
+aws eks describe-cluster --name "$CLUSTER" --region "$REGION" \
+  --query 'cluster.{version:version,status:status}'</pre></div>
+            <ul>
+              <li>Node versions match the control plane; version skew is within policy (kubelet no more than three
+              minor versions behind kube-apiserver, never ahead) — target state is zero skew.</li>
+              <li>All add-ons <code>ACTIVE</code> at the recommended versions; no node on the old AMI remains.</li>
+              <li>Workload checks: deployments at desired replicas, ingress/LB targets healthy, application smoke
+              tests pass (application owners confirm), no error-rate or latency regression on dashboards.</li>
+              <li><strong>Watch period:</strong> monitor cluster and application health for at least 60 minutes in
+              production (longer for large clusters) before closing the window — and remember the 7-day rollback
+              window keeps running after the window closes.</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <section id="s8">
+        <h2 class="sec"><span class="num">8</span>Rollback</h2>
+        <div class="callout bad">
+          <span class="tag">Control plane — read before upgrading</span>
+          <p>There is <strong>no general downgrade</strong>. The only way back is the EKS version-rollback
+          feature: an in-place upgrade can be rolled back to the <strong>previous minor version within 7 days</strong>
+          of the upgrade completing, provided the cluster has not been upgraded again since. After 7 days the
+          control plane cannot be downgraded — the remaining path is a new cluster and workload migration.
+          Clusters auto-upgraded by AWS at the end of extended support cannot be rolled back at all, and rolling
+          back into an extended-support version requires setting the cluster upgrade policy to
+          <code>EXTENDED</code> first.</p>
+        </div>
+        <ul>
+          <li><strong>Decision point:</strong> if validation fails and the cause is the new Kubernetes version,
+          escalate immediately — every hour of delay consumes the 7-day window. Check EKS
+          <code>ROLLBACK_READINESS</code> insights before initiating; resolve blocking insights (for example
+          nodes or add-ons incompatible with the previous version) first.</li>
+          <li><strong>Control-plane rollback:</strong> call <code>UpdateClusterVersion</code> with the previous
+          minor version (console, CLI, or Terraform). Outside EKS Auto Mode this reverts the control plane only —
+          nodes, add-ons, and application changes are still ours to unwind, in the order below. Plan the sequence
+          so kubelet never ends up newer than the API server.</li>
+          <li><strong>Node rollback (self-managed / ASG):</strong> point the ASG back at the <strong>previous
+          Launch Template version</strong> recorded in Section 6.4 and run another instance refresh. This is why
+          LT versions are never edited in place.</li>
+          <li><strong>Node rollback (managed node group):</strong> a managed node group cannot be rolled back to
+          an earlier Kubernetes or AMI version through <code>UpdateNodegroupVersion</code>. If nodes must return
+          to the previous AMI, create a replacement node group on the previous LT version, migrate workloads,
+          then delete the upgraded group.</li>
+          <li><strong>Add-on rollback:</strong> update each add-on back to the version recorded in Section 6.4
+          (compatible with the rolled-back control plane), one at a time, verifying <code>ACTIVE</code> health
+          after each. Restore any custom configuration overwritten during the upgrade from source control.</li>
+          <li><strong>Workloads:</strong> if manifests were migrated to new APIs, they generally remain valid on
+          the previous version; anything using APIs introduced in the new version must be reverted by the
+          application owner.</li>
+          <li><strong>Fargate / Karpenter on rollback:</strong> Fargate pods cannot be rolled back — restart them
+          again after the control plane reverts so kubelet matches. For Karpenter, pin the
+          <code>EC2NodeClass</code> AMI back to the previous version <em>before</em> rolling the control plane
+          back, or drift will keep launching new-version nodes against the old API server.</li>
+          <li>Rollback-readiness insights are only available during the 7-day window and are point-in-time —
+          refresh them immediately before initiating, not from yesterday's screenshot.</li>
+          <li>Record the rollback, its trigger, and timings in the change record and open a problem record before
+          re-attempting the upgrade.</li>
+        </ul>
+      </section>
+
+      <section id="s9">
+        <h2 class="sec"><span class="num">9</span>Troubleshooting</h2>
+        <table class="tbl stack">
+          <thead><tr><th>Symptom</th><th>Likely cause</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Symptom">New nodes not joining / stuck <code>NotReady</code></td>
+              <td data-label="Cause">Wrong AMI variant for the architecture; user data / nodeadm config broken; subnet IP exhaustion; node IAM role or aws-auth / access entry missing</td>
+              <td data-label="Action">Check the AMI ID against the SSM parameter for the target version and architecture; inspect instance console/system log and kubelet journal; confirm free subnet IPs and that the node role is authorised. Fix in a <em>new</em> LT version — do not patch running nodes.</td></tr>
+            <tr><td data-label="Symptom">Drain blocked, roll stalls on one node</td>
+              <td data-label="Cause">PDB allows zero disruptions (minAvailable = replicas, single replica), or a pod ignores eviction / has a long termination grace period</td>
+              <td data-label="Action">Identify the blocking PDB (<code>kubectl get pdb -A</code>, describe the pod). Scale the workload up or relax the PDB with the app owner's approval. Force only under an approved incident decision.</td></tr>
+            <tr><td data-label="Symptom">Add-on update fails or reports degraded health</td>
+              <td data-label="Cause">Version not compatible with the new control plane; configuration conflict with custom settings; VPC CNI skipped a minor version</td>
+              <td data-label="Action">Re-check <code>describe-addon-versions</code> for the target Kubernetes version; review conflict details before using <code>OVERWRITE</code>; step VPC CNI one minor version at a time. Roll the add-on back per Section 8 if it blocks workloads.</td></tr>
+            <tr><td data-label="Symptom">Instance refresh stalls or repeatedly replaces nodes</td>
+              <td data-label="Cause">Replacement instances failing health checks (bootstrap failure, capacity/AZ issue); warmup too short; max size prevents surge</td>
+              <td data-label="Action">Check ASG activity history and instance health; verify capacity and AZ balance; raise ASG max size for surge; lengthen <code>InstanceWarmup</code>. Cancel the refresh and revert the LT version if replacements cannot become healthy.</td></tr>
+            <tr><td data-label="Symptom">Control-plane update rejected</td>
+              <td data-label="Cause">Managed node groups not yet on the current cluster version; blocking upgrade insight; target skips a minor version</td>
+              <td data-label="Action">Roll node groups to the current version first; clear upgrade insights (deprecated APIs, skew); retarget to the next minor version only.</td></tr>
+            <tr><td data-label="Symptom">Pods Pending after the roll</td>
+              <td data-label="Cause">Capacity shortfall, node labels/taints changed in the new LT, or IP exhaustion for the VPC CNI</td>
+              <td data-label="Action">Compare node labels/taints between LT versions; check scheduler events and subnet IP availability; scale the node group while diagnosing.</td></tr>
+            <tr><td data-label="Symptom">Pods cannot be created; webhook errors after upgrade</td>
+              <td data-label="Cause">Admission webhook backend incompatible with the new version, or its pods were drained and cannot reschedule; <code>failurePolicy: Fail</code> blocks everything it intercepts</td>
+              <td data-label="Action">Check webhook configurations and backend pod health first. Upgrade/fix the controller; only as a time-boxed emergency measure, with security approval, relax <code>failurePolicy</code> or scope the webhook down — and restore it in the same window.</td></tr>
+            <tr><td data-label="Symptom">Karpenter nodes stay on the old version</td>
+              <td data-label="Cause">AMI alias still pinned to the old version, drift blocked by disruption budgets / PDBs / do-not-disrupt, or Karpenter itself too old for the target</td>
+              <td data-label="Action">Verify the <code>EC2NodeClass</code> AMI selector and Karpenter version; inspect NodeClaims and disruption-budget status; clear the blocker rather than terminating nodes by hand.</td></tr>
+            <tr><td data-label="Symptom">GitOps reverts an add-on or version change mid-window</td>
+              <td data-label="Cause">Argo CD / Flux owns the resource and the upgrade was made in the console/CLI</td>
+              <td data-label="Action">Stop, move the change into Git (§6.6), let the reconciler apply it, and re-verify health before continuing the hop.</td></tr>
+            <tr><td data-label="Symptom">Surprise extended-support bill or AWS auto-upgraded the cluster</td>
+              <td data-label="Cause">Upgrade policy left at its creation-time default (<code>EXTENDED</code> via API/CLI, <code>STANDARD</code> via console) and deadlines not calendared (§6.5)</td>
+              <td data-label="Action">If auto-upgraded: immediately upgrade add-ons and nodes to match, check skew, and treat as an incident review. Then set the policy explicitly in IaC for every cluster and add the 90/60/30-day alerts (§11).</td></tr>
+            <tr><td data-label="Symptom">Workloads break on the new version</td>
+              <td data-label="Cause">Removed API or behaviour change missed by the scan; incompatible controller/operator version</td>
+              <td data-label="Action">Check API server audit/deprecation metrics and controller logs; upgrade the controller; if unfixable in-window, invoke Section 8 while the 7-day rollback window is open.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="s10">
+        <h2 class="sec"><span class="num">10</span>Communications plan</h2>
+        <table class="tbl stack">
+          <thead><tr><th>When</th><th>Audience</th><th>Message</th></tr></thead>
+          <tbody>
+            <tr><td data-label="When">T-7 days</td><td data-label="Audience">Application owners, change management</td><td data-label="Message">Upgrade announced: cluster, from → to version, window, expected impact (none planned), deprecated-API actions required with deadline.</td></tr>
+            <tr><td data-label="When">T-1 day</td><td data-label="Audience">All stakeholders</td><td data-label="Message">Reminder with window times, change-ticket link, freeze notice, operator and escalation contacts.</td></tr>
+            <tr><td data-label="When">Window start</td><td data-label="Audience">Stakeholders, on-call</td><td data-label="Message">Maintenance started; control-plane upgrade in progress.</td></tr>
+            <tr><td data-label="When">Each phase</td><td data-label="Audience">Stakeholders</td><td data-label="Message">Short updates: control plane ACTIVE → add-ons done → node roll per group → validation.</td></tr>
+            <tr><td data-label="When">Completion</td><td data-label="Audience">All stakeholders</td><td data-label="Message">Upgrade complete, final versions, watch-period result, rollback window expiry date, change ticket closed.</td></tr>
+            <tr><td data-label="When">Rollback / incident</td><td data-label="Audience">All stakeholders, management</td><td data-label="Message">Immediate notice: what failed, rollback decision, expected impact and next update time.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="s11">
+        <h2 class="sec"><span class="num">11</span>Post-upgrade tasks and metrics</h2>
+        <ul>
+          <li>Update the cluster inventory/CMDB: control-plane version, add-on versions, AMI IDs, Launch Template
+          versions; merge the Terraform/eksctl changes so code matches the live cluster (no console drift).</li>
+          <li>Close the change record with actual timings per phase and any deviations from this SOP.</li>
+          <li>Confirm monitoring, alerting, and log pipelines are healthy on the new version; remove temporary
+          surge capacity and relaxed PDBs.</li>
+          <li>Schedule the next hop or next AMI refresh before the version leaves standard support; diary the
+          rollback-window expiry (upgrade completion + 7 days) until it passes.</li>
+          <li><strong>Make it routine, not heroic:</strong> keep a fleet view of every cluster's version, upgrade
+          policy, and support end dates (from <code>describe-cluster-versions</code> / AWS Health), alert at
+          90 / 60 / 30 days before end of standard support, and book upgrade windows on a roughly quarterly
+          cadence aligned to new EKS minor releases. A cluster that is never more than one version behind never
+          needs chained hops, blue/green rescue, or extended-support spend.</li>
+          <li>Retain the previous Launch Template version and AMI until the rollback window expires; only then
+          clean up old LT versions / deregister custom AMIs, keeping at least the last known-good pair.</li>
+        </ul>
+        <table class="tbl stack">
+          <thead><tr><th>Metric</th><th>Target / use</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Metric">Upgrade duration per hop (control plane, add-ons, node roll)</td><td data-label="Target">Tracked per cluster; used to size future windows</td></tr>
+            <tr><td data-label="Metric">Incidents / rollbacks during or within 7 days after upgrade</td><td data-label="Target">Zero; every occurrence gets a problem record</td></tr>
+            <tr><td data-label="Metric">Version compliance — clusters on a standard-support version</td><td data-label="Target">100%; none in paid extended support without an approved exception</td></tr>
+            <tr><td data-label="Metric">Node AMI age</td><td data-label="Target">Refreshed at least monthly via Steps 3–4 of Section 7</td></tr>
+            <tr><td data-label="Metric">Version skew (control plane vs oldest kubelet)</td><td data-label="Target">Zero at rest; never above one minor version outside an active upgrade</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="s12">
+        <h2 class="sec"><span class="num">12</span>Review cycle</h2>
+        <p>The Cloud Platform / SRE team reviews this SOP at least annually (next review December 2027) and
+        whenever AWS changes EKS upgrade, add-on, AMI, or rollback behaviour, after any upgrade-related incident
+        or rollback, and when a new node type (architecture or accelerator) enters the estate. Changes follow
+        document control: version increment, revision-history entry, and re-approval by the roles in the
+        approval table.</p>
+      </section>
+
+      <section id="app-a">
+        <h2 class="sec"><span class="num">A</span>Appendix A — Operator checklist</h2>
+        <p class="small">One page per cluster per hop. Attach the completed checklist to the change record.</p>
+        <ul class="checklist">
+          <li class="phase">Before the window</li>
+          <li>Inventory recorded: control plane, node groups, AMI IDs, LT versions, add-on versions</li>
+          <li>Target = current + one minor version; managed node groups match current control plane</li>
+          <li>EKS upgrade insights clear; deprecated-API scan clean (pluto / kube-no-trouble)</li>
+          <li>PDBs reviewed — every production workload can drain; surge capacity confirmed</li>
+          <li>Backup/snapshot readiness confirmed; non-prod upgrade tested</li>
+          <li>Change ticket approved; window booked; T-7 / T-1 notices sent; rollback artefacts recorded</li>
+          <li>Target = N or N-1 and inside standard support; upgrade policy checked and set explicitly (§6.5)</li>
+          <li>Compatibility matrix complete (§6.6) — operators, webhooks, CRDs, Karpenter/autoscaler, clients</li>
+          <li>Strategy decided: in-place vs blue/green, reason recorded; staging soaked on the new version (§6.7)</li>
+          <li>Control-plane logging on; dashboards ready; go/no-go abort criteria agreed (Appendix C)</li>
+          <li>No AL2 nodes remain (end-of-life 26 Nov 2025); AL2023/Bottlerocket user data tested</li>
+          <li class="phase">Control plane and add-ons</li>
+          <li>Control plane updated one minor version; status ACTIVE; completion time noted (7-day rollback clock)</li>
+          <li>Add-ons updated to recommended versions (VPC CNI, kube-proxy, CoreDNS, EBS CSI, others); all ACTIVE</li>
+          <li>Version-tracking controllers upgraded (autoscaler, ingress, CSI sidecars)</li>
+          <li class="phase">AMI refresh and node roll</li>
+          <li>AMI ID resolved from SSM parameter for target version + architecture; recorded</li>
+          <li>New Launch Template version created (old version untouched); contents verified</li>
+          <li>Node group / ASG pointed at new LT version; rolling replacement with surge started</li>
+          <li>Each replacement node Ready on new kubelet before predecessor drained and terminated</li>
+          <li>Repeated for every node group; no node left on the old AMI</li>
+          <li>Karpenter drift complete / Fargate pods restarted / Hybrid nodes upgraded — none left behind</li>
+          <li class="phase">Validation and close-out</li>
+          <li>Node versions = control plane; skew within policy; add-ons ACTIVE</li>
+          <li>Smoke tests passed with application owners; dashboards clean</li>
+          <li>60-minute watch period completed; completion notice sent with rollback expiry date</li>
+          <li>Inventory/CMDB and IaC updated; change record closed with phase timings</li>
+          <li>Next hop / AMI refresh booked; 90/60/30-day support alerts confirmed; old LT kept until rollback expiry</li>
+        </ul>
+      </section>
+
+      <section id="app-b">
+        <h2 class="sec"><span class="num">B</span>Appendix B — Worked example: 1.34 → 1.35 → 1.36</h2>
+        <p>Illustrative two-hop path showing that every layer moves at each hop — here, a cluster on 1.34
+        (extended support since 2 Dec 2026, paying the higher rate) returning to standard support at 1.35, then
+        moving to 1.36. Substitute the currently supported versions and the add-on/AMI versions returned by the
+        lookup commands at run time — never copy version numbers from an old change record.</p>
+        <table class="tbl stack">
+          <thead><tr><th>Step</th><th>Hop 1: 1.34 → 1.35</th><th>Hop 2: 1.35 → 1.36</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Step" class="k">Pre-checks</td>
+              <td data-label="Hop 1">Scan for APIs removed in 1.35; nodes confirmed on 1.34; extended-support charge noted</td>
+              <td data-label="Hop 2">Re-scan for APIs removed in 1.36; nodes confirmed on 1.35</td></tr>
+            <tr><td data-label="Step" class="k">Control plane</td>
+              <td data-label="Hop 1"><code>update-cluster-version --kubernetes-version 1.35</code>; wait for ACTIVE — extended-support charge stops here</td>
+              <td data-label="Hop 2"><code>update-cluster-version --kubernetes-version 1.36</code>; wait for ACTIVE</td></tr>
+            <tr><td data-label="Step" class="k">Add-ons</td>
+              <td data-label="Hop 1">VPC CNI, kube-proxy, CoreDNS, EBS CSI → recommended versions for 1.35</td>
+              <td data-label="Hop 2">Same add-ons → recommended versions for 1.36 (VPC CNI one minor step again)</td></tr>
+            <tr><td data-label="Step" class="k">AMI lookup</td>
+              <td data-label="Hop 1"><code>/aws/service/eks/optimized-ami/1.35/amazon-linux-2023/x86_64/standard/recommended/image_id</code></td>
+              <td data-label="Hop 2"><code>/aws/service/eks/optimized-ami/1.36/amazon-linux-2023/x86_64/standard/recommended/image_id</code></td></tr>
+            <tr><td data-label="Step" class="k">Launch Template</td>
+              <td data-label="Hop 1">Create LT version <em>n+1</em> with the 1.35 AMI (version <em>n</em> kept for rollback)</td>
+              <td data-label="Hop 2">Create LT version <em>n+2</em> with the 1.36 AMI (version <em>n+1</em> kept for rollback)</td></tr>
+            <tr><td data-label="Step" class="k">Node roll</td>
+              <td data-label="Hop 1">Update each node group / ASG to LT <em>n+1</em>; surge, drain, replace; all kubelets 1.35</td>
+              <td data-label="Hop 2">Update each node group / ASG to LT <em>n+2</em>; surge, drain, replace; all kubelets 1.36</td></tr>
+            <tr><td data-label="Step" class="k">Validate</td>
+              <td data-label="Hop 1">Zero skew at 1.35, smoke tests, watch period — then start Hop 2</td>
+              <td data-label="Hop 2">Zero skew at 1.36, smoke tests, watch period, close change</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn">
+          <span class="tag">Note</span>
+          <p>Each hop gets its own 7-day control-plane rollback window, and starting Hop 2 ends the ability to
+          roll back Hop 1. Validate Hop 1 fully before beginning Hop 2 — for production, separate hops into
+          separate windows unless the change record explicitly approves chaining them.</p>
+        </div>
+      </section>
+
+      <section id="app-c">
+        <h2 class="sec"><span class="num">C</span>Appendix C — Go / no-go scorecard</h2>
+        <p>Score every row before the window. Any <strong>No-go</strong> stops the upgrade unless the document
+        owner grants a written waiver in the change record. Agree the abort thresholds (last rows) with
+        application owners in advance.</p>
+        <table class="tbl stack">
+          <thead><tr><th>Gate</th><th>Go</th><th>No-go</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Gate" class="k">Support clock</td><td data-label="Go">Target in standard support; policy explicit</td><td data-label="No-go">Auto-upgrade imminent, or policy unknown</td></tr>
+            <tr><td data-label="Gate" class="k">Insights &amp; APIs</td><td data-label="Go">Insights refreshed and clear; removed-API scan clean</td><td data-label="No-go">Blocking insight or removed API without a fix</td></tr>
+            <tr><td data-label="Gate" class="k">Compatibility</td><td data-label="Go">§6.6 matrix complete, versions verified</td><td data-label="No-go">Any operator/webhook/CRD unverified for target</td></tr>
+            <tr><td data-label="Gate" class="k">Rehearsal</td><td data-label="Go">Same hop done in staging, soaked, smoke-tested</td><td data-label="No-go">Production is the first attempt</td></tr>
+            <tr><td data-label="Gate" class="k">Drain safety</td><td data-label="Go">PDBs allow drains; surge capacity + quotas checked</td><td data-label="No-go">PDB blocks eviction or no surge headroom</td></tr>
+            <tr><td data-label="Gate" class="k">Recovery</td><td data-label="Go">Backup restore tested; rollback artefacts recorded</td><td data-label="No-go">Backup untested or LT/AMI/add-on versions unrecorded</td></tr>
+            <tr><td data-label="Gate" class="k">Observability</td><td data-label="Go">Control-plane logging on; dashboards + alerts ready</td><td data-label="No-go">No logs/metrics to judge the upgrade by</td></tr>
+            <tr><td data-label="Gate" class="k">Abort — node roll</td><td data-label="Go">Pause if replacements not Ready or pending pods grow &gt;15 min</td><td data-label="No-go">Continuing to drain into failing capacity</td></tr>
+            <tr><td data-label="Gate" class="k">Abort — workloads</td><td data-label="Go">Escalate to §8 if error rate / latency breach agreed threshold</td><td data-label="No-go">Waiting out the 7-day rollback window hoping</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="doc-foot">
+        <span>SOP-CLD-EKS-001 · Version 1.1 · Effective 8 December 2026 · Updated 29 December 2026</span>
+        <span>Owner: Cloud Platform / SRE · Next review: December 2027</span>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var items = [
+    ["control","§","Document control"],
+    ["s1","1","Purpose"],["s2","2","Scope"],["s3","3","References"],["s4","4","Definitions"],
+    ["s5","5","Roles & RACI"],["s6","6","Prerequisites & pre-checks"],["s7","7","Procedure"],
+    ["s8","8","Rollback"],["s9","9","Troubleshooting"],["s10","10","Communications"],
+    ["s11","11","Post-upgrade & metrics"],["s12","12","Review cycle"],
+    ["app-a","A","Operator checklist"],["app-b","B","Worked example"],["app-c","C","Go / no-go scorecard"]
+  ];
+  function fill(nav){
+    items.forEach(function(it){
+      var a=document.createElement("a");
+      a.href="#"+it[0]; a.dataset.target=it[0];
+      a.innerHTML='<span class="n">'+it[1]+'</span>'+it[2];
+      nav.appendChild(a);
+    });
+  }
+  fill(document.getElementById("tocNav"));
+  fill(document.getElementById("tocNavMobile"));
+
+  // Close the mobile contents after choosing a section.
+  var det=document.getElementById("tocDetails");
+  det.addEventListener("click",function(e){
+    if(e.target.closest("a")) det.open=false;
+  });
+
+  // Highlight the section in view.
+  var links=document.querySelectorAll(".toc a");
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(a){a.classList.toggle("active",a.dataset.target===en.target.id);});
+      }
+    });
+  },{rootMargin:"-15% 0px -70% 0px"});
+  items.forEach(function(it){
+    var el=document.getElementById(it[0]); if(el) obs.observe(el);
+  });
+
+  // Copy buttons on command blocks.
+  document.querySelectorAll(".codewrap pre").forEach(function(pre){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="copy"; btn.textContent="Copy";
+    btn.setAttribute("aria-label","Copy commands");
+    btn.addEventListener("click",function(){
+      var done=function(){btn.textContent="Copied";setTimeout(function(){btn.textContent="Copy";},1600);};
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(pre.innerText).then(done,function(){btn.textContent="Select text";});
+      }else{btn.textContent="Select text";}
+    });
+    pre.parentNode.appendChild(btn);
+  });
+})();
+</script>
+</body>
+</html>
